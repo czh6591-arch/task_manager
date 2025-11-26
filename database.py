@@ -11,7 +11,10 @@ class TaskDatabase:
             CREATE TABLE IF NOT EXISTS tasks (
                 id INTEGER PRIMARY KEY,
                 description TEXT NOT NULL,
-                completed INTEGER DEFAULT 0
+                status TEXT DEFAULT 'Pending',
+                due_date TEXT,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT DEFAULT CURRENT_TIMESTAMP
             )
         ''')
         self.connection.commit()
@@ -26,22 +29,36 @@ class TaskDatabase:
     def get_all_tasks(self):
         cursor = self.connection.cursor()
         cursor.execute('''
-            SELECT id, description FROM tasks WHERE completed = 0
+            SELECT id, description, status, due_date, created_at, updated_at FROM tasks
         ''')
         return cursor.fetchall()
 
-    def get_completed_tasks(self):
+    def get_tasks_by_status(self, status):
         cursor = self.connection.cursor()
         cursor.execute('''
-            SELECT id, description FROM tasks WHERE completed = 1
-        ''')
+            SELECT id, description, status, due_date, created_at, updated_at FROM tasks WHERE status = ?
+        ''', (status,))
         return cursor.fetchall()
 
-    def mark_task_complete(self, task_id):
+    def update_task_status(self, task_id, status):
         cursor = self.connection.cursor()
         cursor.execute('''
-            UPDATE tasks SET completed = 1 WHERE id = ?
-        ''', (task_id,))
+            UPDATE tasks SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?
+        ''', (status, task_id))
+        self.connection.commit()
+
+    def update_task_due_date(self, task_id, due_date):
+        cursor = self.connection.cursor()
+        cursor.execute('''
+            UPDATE tasks SET due_date = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?
+        ''', (due_date, task_id))
+        self.connection.commit()
+
+    def update_task_description(self, task_id, description):
+        cursor = self.connection.cursor()
+        cursor.execute('''
+            UPDATE tasks SET description = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?
+        ''', (description, task_id))
         self.connection.commit()
 
     def delete_task(self, task_id):
