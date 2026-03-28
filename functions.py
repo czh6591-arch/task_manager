@@ -14,14 +14,39 @@ def get_selected_tab(notebook):
 
 def handle_tab_change(selected_tab, buttons_frame):
     if selected_tab == "Completed Tasks":
-        hide_buttons(buttons_frame, ["Add Task", "Mark Complete", "Delete Task"])
+        hide_buttons(buttons_frame, ["Add Task", "Mark Complete", "Set Priority", "Delete Task"])
         show_button(buttons_frame, "Delete Completed Task")
     else:
-        show_buttons(buttons_frame, ["Add Task", "Mark Complete", "Delete Task"])
+        show_buttons(buttons_frame, ["Add Task", "Mark Complete", "Set Priority", "Delete Task"])
         hide_button(buttons_frame, "Delete Completed Task")
 
 def get_user_input(root, title, prompt):
     return simpledialog.askstring(title, prompt)
+
+def get_priority_from_user(root):
+    priority_window = tk.Toplevel(root)
+    priority_window.title("选择优先级")
+    priority_window.geometry("300x150")
+    priority_window.transient(root)
+    priority_window.grab_set()
+    
+    result = [None]
+    
+    def set_priority(p):
+        result[0] = p
+        priority_window.destroy()
+    
+    tk.Label(priority_window, text="请选择任务优先级:", font=("Arial", 12)).pack(pady=10)
+    
+    button_frame = tk.Frame(priority_window)
+    button_frame.pack(pady=10)
+    
+    tk.Button(button_frame, text="非常紧急", command=lambda: set_priority(3), bg="red", fg="white", width=12).pack(side=tk.LEFT, padx=5)
+    tk.Button(button_frame, text="较为紧急", command=lambda: set_priority(2), bg="orange", fg="white", width=12).pack(side=tk.LEFT, padx=5)
+    tk.Button(button_frame, text="不紧急", command=lambda: set_priority(1), bg="green", fg="white", width=12).pack(side=tk.LEFT, padx=5)
+    
+    root.wait_window(priority_window)
+    return result[0]
 
 def add_task_to_listbox(listbox, data_list, new_task):
     data_list.append(new_task)
